@@ -61,6 +61,9 @@ dependencies:
   # Markdown rendering for AI assistant output
   flutter_markdown: ^0.7.7
 
+  # Web APIs (replaces deprecated dart:html)
+  web: ^1.1.1
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

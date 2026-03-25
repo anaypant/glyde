@@ -32,7 +32,9 @@ Message _initialMessage(bool isWeb) => Message(
 );
 
 class ChatScreen extends StatefulWidget {
-  const ChatScreen({super.key});
+  const ChatScreen({super.key, this.showBackButton = false});
+
+  final bool showBackButton;
 
   @override
   State<ChatScreen> createState() => _ChatScreenState();
@@ -362,14 +364,26 @@ class _ChatScreenState extends State<ChatScreen> {
                 // Header
                 Padding(
                   padding: EdgeInsets.only(top: 12, bottom: 8, left: horizontalPadding, right: horizontalPadding),
-                  child: Text(
-                    'Glyde by ACS',
-                    style: TextStyle(
-                      fontSize: headerFontSize,
-                      letterSpacing: 0.8,
-                      fontWeight: FontWeight.w500,
-                      color: primaryColor,
-                    ),
+                  child: Row(
+                    children: [
+                      if (widget.showBackButton)
+                        IconButton(
+                          onPressed: () => Navigator.of(context).pop(),
+                          icon: Icon(Icons.arrow_back_ios_new, size: 20, color: primaryColor),
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(),
+                        ),
+                      if (widget.showBackButton) SizedBox(width: 8),
+                      Text(
+                        'Glyde by ACS',
+                        style: TextStyle(
+                          fontSize: headerFontSize,
+                          letterSpacing: 0.8,
+                          fontWeight: FontWeight.w500,
+                          color: primaryColor,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
 

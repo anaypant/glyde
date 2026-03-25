@@ -1,13 +1,37 @@
 import 'package:flutter/material.dart';
 import '../constants/theme.dart';
 import '../services/auth_service.dart';
+import '../services/email_draft_service.dart';
+import 'email_approval_screen.dart';
 
 const _floatingTabOffset = 96.0;
 
-class ExploreScreen extends StatelessWidget {
+class ExploreScreen extends StatefulWidget {
   const ExploreScreen({super.key, required this.onLoggedOut});
 
   final VoidCallback onLoggedOut;
+
+  @override
+  State<ExploreScreen> createState() => _ExploreScreenState();
+}
+
+class _ExploreScreenState extends State<ExploreScreen> {
+  int _pendingCount = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _refreshPendingCount();
+  }
+
+  Future<void> _refreshPendingCount() async {
+    final accountId = AuthService.instance.accountId;
+    if (accountId == null) return;
+    try {
+      final drafts = await EmailDraftService.getPendingDrafts(accountId);
+      if (mounted) setState(() => _pendingCount = drafts.length);
+    } catch (_) {}
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +66,7 @@ class ExploreScreen extends StatelessWidget {
                   TextButton.icon(
                     onPressed: () async {
                       await AuthService.instance.logout();
-                      onLoggedOut();
+                      widget.onLoggedOut();
                     },
                     icon: Icon(Icons.logout, size: 18, color: hintColor),
                     label: Text(
@@ -85,7 +109,52 @@ class ExploreScreen extends StatelessWidget {
                 ),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 32),
+              const SizedBox(height: 24),
+              if (_pendingCount > 0)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: () async {
+                        await Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (ctx) => const EmailApprovalScreen(),
+                          ),
+                        );
+                        _refreshPendingCount();
+                      },
+                      borderRadius: BorderRadius.circular(12),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: borderColor),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(Icons.mail_outline, color: tintColor, size: 24),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                '$_pendingCount email draft${_pendingCount == 1 ? '' : 's'} pending approval',
+                                style: TextStyle(fontSize: 15, color: isDark ? AppColors.darkText : AppColors.lightText),
+                              ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: tintColor.withValues(alpha: 0.2),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text('Review', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: tintColor)),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               Expanded(
                 child: Container(
                   decoration: BoxDecoration(

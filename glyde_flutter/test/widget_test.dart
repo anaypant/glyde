@@ -15,6 +15,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Glyde by ACS'), findsOneWidget);
-    expect(find.text('Hold to speak'), findsOneWidget);
+    expect(find.text('Sign in to your account'), findsOneWidget);
   });
 }
